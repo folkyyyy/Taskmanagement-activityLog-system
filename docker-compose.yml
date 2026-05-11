@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: task-db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: taskdb
+      TZ: Asia/Bangkok
+    ports:
+      - "5555:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  api:
+    build: 
+      context: ./task-api
+      dockerfile: Dockerfile
+    container_name: task-api
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=db        # ชื่อ Service ของ Postgres ในไฟล์นี้
+      - DB_USER=user
+      - DB_PASSWORD=password
+      - DB_NAME=taskdb
+      - DB_PORT=5432
+    depends_on:
+      - db
+  web:
+    build:
+      context: ./task-web
+      dockerfile: Dockerfile
+    container_name: task-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
